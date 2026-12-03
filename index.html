@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IKRAM WORK – Revit Families Monitoring</title>
+<style>
+:root{--navy:#0b1730;--navy2:#13264a;--blue:#2f6fed;--sky:#7fb2ff;--teal:#12b5a6;--amber:#f2a93b;--red:#e5484d;--slate:#cbd5e1;--bg:#eef2f8;--card:#fff;--ink:#14213d;--mut:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px #0004}
+header h1{font-size:17px;margin:0;letter-spacing:.4px}header small{color:#9fb3d9;display:block;font-size:11px;letter-spacing:1.2px}
+.sp{flex:1}.sync{display:flex;align-items:center;gap:8px;font-size:12px;color:#c7d6f2}.dot{width:9px;height:9px;border-radius:50%;background:#64748b}.dot.ok{background:#2dd4bf;box-shadow:0 0 8px #2dd4bf}.dot.err{background:var(--red)}.dot.busy{background:var(--amber);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+button,select,input{font:inherit}button{background:#ffffff14;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:7px 12px;cursor:pointer;transition:.2s}button:hover{background:#ffffff2a}button.pri{background:var(--blue);border-color:var(--blue)}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--card);padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:16px}
+.bar label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);display:flex;flex-direction:column;gap:3px}.bar select,.bar input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#f8fafc;min-width:130px}
+.bar .clr{background:none;color:var(--blue);border:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line);position:relative;overflow:hidden;transition:.25s;animation:in .5s both}.kpi:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0b173022}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--blue))}
+.kpi .t{font-size:10px;text-transform:uppercase;letter-spacing:1.1px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}.kpi svg{width:18px;height:18px;stroke:var(--c,var(--blue));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi .v{font-size:28px;font-weight:700;margin:6px 0 2px}.kpi .s{font-size:11px;color:var(--mut)}.prog{height:6px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--c,var(--blue));transition:width .6s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}.card{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-width:0}.card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--navy2)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.grid>*{grid-column:span 12!important}}
+.ch{position:relative;height:270px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);cursor:pointer;position:sticky;top:0;background:#fff;user-select:none}th:hover{color:var(--blue)}
+.tw{overflow:auto;max-height:560px}td.n{max-width:380px;overflow:hidden;text-overflow:ellipsis}tr:hover td{background:#f5f8ff}tr.new td:first-child{box-shadow:inset 4px 0 var(--teal)}tr.mod td:first-child{box-shadow:inset 4px 0 var(--amber)}
+.b{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}.b.Complete{background:#d9f5f1;color:#0b7d73}.b.In{background:#fdf0d5;color:#9a6200}.b.Assigned{background:#dfe9ff;color:#1d4fc4}.b.Not{background:#eef1f5;color:#64748b}
+.pb{display:flex;align-items:center;gap:8px}.pb div{flex:1;height:7px;background:var(--line);border-radius:7px;overflow:hidden;min-width:70px}.pb i{display:block;height:100%;background:var(--teal)}
+.lst{margin:0;padding:0;list-style:none;font-size:12px}.lst li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}.lst b{min-width:22px}.empty{color:var(--mut);padding:10px 0}
+#gate{position:fixed;inset:0;background:#0b1730e8;z-index:30;display:none;place-items:center}#gate div{background:#fff;border-radius:16px;padding:28px;max-width:440px;text-align:center}#gate h2{margin:0 0 8px}#gate p{color:var(--mut)}#gate button{background:var(--blue);margin:4px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(480px,92vw)}dialog::backdrop{background:#0b173099}dialog label{display:block;margin:10px 0 3px;font-size:11px;color:var(--mut)}dialog input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:16px 0 0}dialog button{color:var(--ink);border-color:var(--line)}dialog button.pri{color:#fff}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.3s;z-index:40}#toast.on{opacity:1;transform:none}
+</style></head><body>
+<header><div><h1>IKRAM WORK · REVIT FAMILIES</h1><small>MONITORING DASHBOARD</small></div><div class="sp"></div>
+<div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Not connected</span></div>
+<button id="bRef" class="pri">↻ Refresh</button><button id="bFile" title="Read a local .xlsx once (not auto-synced)">Open local file</button><button id="bSet">⚙ Settings</button><button id="bOut" style="display:none">Sign out</button><input type="file" id="fIn" accept=".xlsx,.xlsm" hidden></header>
+<main>
+<div class="bar"><label>Category<select id="fCat"></select></label><label>Week<select id="fWk"></select></label><label>PIC<select id="fPic"></select></label><label>Status<select id="fSt"></select></label><button class="clr" id="bClr">Clear filters</button></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card c7"><h3>Weekly progress – families completed</h3><div class="ch"><canvas id="cWk"></canvas></div></div>
+<div class="card c5"><h3>Completion status</h3><div class="ch"><canvas id="cSt"></canvas></div></div>
+<div class="card c12"><h3>Cumulative completed families (sheet order) vs. cumulative recorded in Excel</h3><div class="ch"><canvas id="cCum"></canvas></div></div>
+<div class="card c6"><h3>Progress by category</h3><div class="ch" style="height:340px"><canvas id="cCat"></canvas></div></div>
+<div class="card c6"><h3>PIC workload</h3><div class="ch" style="height:340px"><canvas id="cPic"></canvas></div></div>
+<div class="card c7"><h3>PIC performance</h3><div class="tw" style="max-height:300px"><table id="tPic"></table></div></div>
+<div class="card c5"><h3>Sync changes &amp; data quality</h3><ul class="lst" id="chg"></ul></div>
+</div>
+<div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center"><span>Records (<span id="cnt"></span>)</span><input id="q" placeholder="Search family, category, PIC, status…" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:300px;text-transform:none;letter-spacing:0"></h3><div class="tw"><table id="tbl"></table></div><div style="text-align:center;margin-top:8px"><button id="more" style="color:var(--blue);border-color:var(--line);display:none"></button></div></div>
+</main>
+<div id="gate"><div><h2>Connect your OneDrive</h2><p id="gateMsg">Sign in with your personal Microsoft account (read-only access). Your data loads only after you sign in.</p><button id="gIn">Sign in with Microsoft</button><button id="gSet" style="background:#64748b">Settings</button></div></div>
+<dialog id="dlg"><h3 style="margin:0">Settings</h3><p style="color:#64748b;margin:4px 0 0">Stored only in this browser. No secrets here.</p><p style="margin:8px 0 0;font-size:12px">Redirect URI to register (Single-page application):<br><code id="sRedir" style="word-break:break-all"></code></p>
+<label>Application (client) ID</label><input id="sId"><label>Excel file – name (e.g. MyFile.xlsx) or path (e.g. /Documents/MyFile.xlsx)</label><input id="sFile"><label>Sheet name</label><input id="sSheet"><label>Check interval (seconds, 30–60)</label><input id="sPoll" type="number" min="30" max="60">
+<menu><button id="sCancel">Cancel</button><button id="sSave" class="pri">Save &amp; reload</button></menu></dialog>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
+<script>
+/* ===== Defaults (non-secret). Overridden by ⚙ Settings, stored in this browser only. ===== */
+const DEF={clientId:"",file:"",sheet:"LIST REVIT FAMILIES",poll:45};
+const CFG=Object.assign({},DEF,JSON.parse(localStorage.getItem("ik_cfg")||"{}"));
+const SC=["User.Read","Files.Read"],$=s=>document.querySelector(s);
+const AUTHORITY="https://login.microsoftonline.com/common",MSA_TENANT="9188040d-6c67-4c5b-b112-36a304b66dad";
+const REDIR=location.origin+location.pathname.replace(/index\.html$/i,"");
+const AUTHX={domain_hint:"consumers"};/* steers sign-in to the personal Microsoft account page */
+const hint=m=>/AADSTS50020|AADSTS700016|AADSTS70002|AADSTS50194/.test(m)?"The Entra app does not accept personal Microsoft accounts. Set Supported account types to 'Accounts in any organizational directory and personal Microsoft accounts' (see README, section 1A). "+m.slice(0,120):/AADSTS50011|AADSTS9002326/.test(m)?"Redirect URI mismatch: register exactly "+REDIR+" as a Single-page application. "+m.slice(0,120):m;
+//<parse>
+function parseSheet(a,mg,oR=0,oC=0){
+ const norm=s=>String(s==null?"":s).replace(/\s+/g," ").trim().toUpperCase();
+ let h=-1;for(let i=0;i<Math.min(a.length,40);i++){if(a[i]&&a[i].some(c=>norm(c)==="REVIT FAMILY")){h=i;break}}
+ if(h<0)throw new Error('Header row containing "REVIT FAMILY" not found');
+ const col={};a[h].forEach((c,i)=>{const n=norm(c);if(n&&!(n in col))col[n]=i});
+ for(const k of["REVIT FAMILY","CATEGORY","STATUS","PIC"])if(!(k in col))throw new Error('Column "'+k+'" not found in header row');
+ (mg||[]).forEach(m=>{const r0=m.s.r-oR,r1=m.e.r-oR,c0=m.s.c-oC,c1=m.e.c-oC;if(r0<=h)return;const v=a[r0]?a[r0][c0]:null;
+  for(let r=r0;r<=r1;r++){if(!a[r])a[r]=[];for(let c=c0;c<=c1;c++)if(r!==r0||c!==c0)a[r][c]=v}});
+ const toDate=v=>{if(v==null||v==="")return null;if(typeof v==="number")return Math.round((v-25569)*864e5);
+  const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?Date.UTC(+m[3],+m[2]-1,+m[1]):null};
+ const g=(r,k)=>(k in col&&r[col[k]]!=null&&r[col[k]]!=="")?r[col[k]]:null,num=v=>(v!=null&&isFinite(Number(v)))?Number(v):null;
+ const out=[],seen={};
+ for(let i=h+1;i<a.length;i++){const r=a[i];if(!r)continue;const nm=g(r,"REVIT FAMILY");if(nm==null)continue;
+  const name=String(nm).replace(/\s+/g," ").trim(),no=g(r,"NO.");let key=(no==null?"":no)+"|"+name;if(seen[key]){seen[key]++;key+="#"+seen[key]}else seen[key]=1;
+  let pic=g(r,"PIC"),note=null;if(pic!=null){pic=norm(pic);if(pic.split(" ").length>=3||pic.length>20){note=pic;pic=null}}
+  const sRaw=g(r,"STATUS"),sN=norm(sRaw);const st=/^COMPLET/.test(sN)?"Complete":/PROGRESS/.test(sN)?"In Progress":pic?"Assigned":"Not Started";
+  const dRaw=g(r,"END DATE"),d=toDate(dRaw),cat=norm(g(r,"CATEGORY"))||"UNCATEGORISED";
+  const o={key,row:i+1+oR,no,name,cat,week:num(g(r,"WEEK")),date:d,dateStr:typeof dRaw==="string",nf:num(g(r,"NUMBER OF FAMILY")),cum:num(g(r,"CUMULATIVE")),st,pic,note,rem:g(r,"REMARKS")};
+  o.sig=JSON.stringify([o.name,o.cat,o.week,o.date,o.nf,o.cum,o.st,o.pic,o.rem]);out.push(o)}
+ return out}
+//</parse>
+const S={rows:[],f:{cat:"",wk:"",pic:"",st:"",q:""},sort:{k:"row",d:1},lim:100,tag:null,item:localStorage.getItem("ik_item"),busy:0,msal:null,changes:null};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtD=t=>t==null?"—":new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
+const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const IC={a:'<path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>',b:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',c:'<path d="M22 11v1a10 10 0 1 1-6-9"/><path d="m22 4-10 10-3-3"/>',d:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',e:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',f:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'};
+const ic=k=>'<svg viewBox="0 0 24 24">'+IC[k]+"</svg>";
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),4000)}
+function setSync(k,m){$("#dot").className="dot "+k;$("#syncTxt").textContent=m}
+/* ---------- filtering & aggregation ---------- */
+function filt(skip){const f=S.f,q=f.q.toLowerCase();return S.rows.filter(r=>(!f.cat||r.cat===f.cat)&&(!f.wk||(f.wk==="none"?r.week==null:String(r.week)===f.wk))&&(!f.pic||(f.pic==="none"?!r.pic:r.pic===f.pic))&&(!f.st||r.st===f.st)&&(skip||!q||[r.name,r.cat,r.pic,r.st,r.week,r.no].join(" ").toLowerCase().includes(q)))}
+const agg=rs=>{const o={n:rs.length,c:0,p:0,a:0,x:0};rs.forEach(r=>{o[r.st==="Complete"?"c":r.st==="In Progress"?"p":r.st==="Assigned"?"a":"x"]++});return o};
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+/* ---------- charts ---------- */
+Chart.defaults.font.family='Inter,"Segoe UI",sans-serif';Chart.defaults.color="#64748b";Chart.defaults.animation.duration=450;
+const CH={};const mk=(id,cfg)=>{cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options);CH[id]=new Chart($("#"+id),cfg)};
+function initCharts(){
+ mk("cWk",{type:"bar",data:{labels:[],datasets:[{label:"Completed families",data:[],backgroundColor:"#2f6fed",borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#eef2f7"}},x:{grid:{display:false}}}}});
+ mk("cSt",{type:"doughnut",data:{labels:["Complete","In Progress","Assigned","Not Started"],datasets:[{data:[],backgroundColor:["#12b5a6","#f2a93b","#7fb2ff","#cbd5e1"],borderWidth:2}]},options:{cutout:"66%",plugins:{legend:{position:"right"}}}});
+ mk("cCum",{type:"line",data:{labels:[],datasets:[{label:"Completed (calculated from Status)",data:[],borderColor:"#12b5a6",backgroundColor:"#12b5a622",fill:true,pointRadius:0,stepped:true,borderWidth:2},{label:"CUMULATIVE column (as recorded in Excel)",data:[],borderColor:"#2f6fed",borderDash:[5,4],pointRadius:0,borderWidth:2,spanGaps:false}]},options:{interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"}},scales:{x:{ticks:{maxTicksLimit:16},title:{display:true,text:"Family NO."},grid:{display:false}},y:{beginAtZero:true,grid:{color:"#eef2f7"}}}}});
+ const stk={indexAxis:"y",plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true,grid:{color:"#eef2f7"}},y:{stacked:true,grid:{display:false}}}};
+ mk("cCat",{type:"bar",data:{labels:[],datasets:[{label:"Complete",data:[],backgroundColor:"#12b5a6"},{label:"In Progress",data:[],backgroundColor:"#f2a93b"},{label:"Remaining",data:[],backgroundColor:"#cbd5e1"}]},options:stk});
+ mk("cPic",{type:"bar",data:{labels:[],datasets:[{label:"Complete",data:[],backgroundColor:"#12b5a6"},{label:"In Progress",data:[],backgroundColor:"#f2a93b"},{label:"Assigned / not started",data:[],backgroundColor:"#7fb2ff"}]},options:Object.assign({},stk,{indexAxis:"x",scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:"#eef2f7"}}}})})}
+/* ---------- render ---------- */
+function render(){
+ const rs=filt(),A=agg(rs),all=S.rows,cats=new Set(rs.map(r=>r.cat)),on=S.f.cat||S.f.wk||S.f.pic||S.f.st;
+ const rem=A.n-A.c,p=pct(A.c,A.n),stt=!A.n?"No data":A.c===A.n?"Completed":(A.c||A.p)?"In progress":"Not started";
+ const K=[["Total Revit Families",A.n,on?"filtered of "+all.length:"all records","a","#2f6fed"],["Categories",cats.size,"distinct categories","b","#13264a"],["Completed",A.c,pct(A.c,A.n)+"% of families","c","#12b5a6"],["Remaining",rem,A.p+" in progress · "+(A.x+A.a)+" not started","d","#f2a93b"],["Overall Completion",p+"%","",
+ "e","#2f6fed",p],["Current Status",stt,A.p+" in progress now","f",A.c===A.n&&A.n?"#12b5a6":"#2f6fed"]];
+ $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="--c:${k[5]&&typeof k[5]==="string"?k[5]:k[4]};animation-delay:${i*50}ms"><div class="t">${k[0]}${ic(k[3])}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[5]!=null&&typeof k[5]==="number"?`<div class="prog"><i style="width:${k[5]}%"></i></div>`:""}</div>`).join("");
+ const wk={};rs.filter(r=>r.st==="Complete").forEach(r=>{const k=r.week==null?"No week":"Wk "+r.week;wk[k]=(wk[k]||0)+1});
+ const wl=Object.keys(wk).sort((a,b)=>(a==="No week")-(b==="No week")||parseInt(a.slice(3))-parseInt(b.slice(3)));
+ CH.cWk.data.labels=wl;CH.cWk.data.datasets[0].data=wl.map(k=>wk[k]);
+ CH.cSt.data.datasets[0].data=[A.c,A.p,A.a,A.x];
+ let run=0;CH.cCum.data.labels=rs.map(r=>r.no==null?r.row:r.no);CH.cCum.data.datasets[0].data=rs.map(r=>r.st==="Complete"?++run:run);
+ CH.cCum.data.datasets[1].data=rs.map(r=>on?null:r.cum);CH.cCum.data.datasets[1].hidden=!!on;
+ const bc={};rs.forEach(r=>{(bc[r.cat]=bc[r.cat]||[]).push(r)});const cl=Object.keys(bc).sort((a,b)=>agg(bc[b]).c/bc[b].length-agg(bc[a]).c/bc[a].length);
+ CH.cCat.data.labels=cl.map(k=>tc(k)+" ("+pct(agg(bc[k]).c,bc[k].length)+"%)");[["c"],["p"],["x","a"]].forEach((ks,i)=>CH.cCat.data.datasets[i].data=cl.map(k=>{const a=agg(bc[k]);return ks.reduce((s,x)=>s+a[x],0)}));
+ const bp={};rs.forEach(r=>{(bp[r.pic||"Unassigned"]=bp[r.pic||"Unassigned"]||[]).push(r)});const pl=Object.keys(bp).sort((a,b)=>(a==="Unassigned")-(b==="Unassigned")||bp[b].length-bp[a].length);
+ CH.cPic.data.labels=pl.map(tc);[["c"],["p"],["x","a"]].forEach((ks,i)=>CH.cPic.data.datasets[i].data=pl.map(k=>{const a=agg(bp[k]);return ks.reduce((s,x)=>s+a[x],0)}));
+ Object.values(CH).forEach(c=>c.update());
+ $("#tPic").innerHTML="<tr><th>PIC</th><th>Assigned</th><th>Completed</th><th>In progress</th><th>Remaining</th><th>Progress</th></tr>"+pl.map(k=>{const a=agg(bp[k]),u=k==="Unassigned";return`<tr><td><b>${esc(tc(k))}</b></td><td>${a.n}</td><td>${a.c}</td><td>${a.p}</td><td>${a.n-a.c}</td><td>${u?"—":`<div class="pb"><div><i style="width:${pct(a.c,a.n)}%"></i></div>${pct(a.c,a.n)}%</div>`}</td></tr>`}).join("")||'<tr><td class="empty">No data</td></tr>';
+ table(rs);side()}
+function table(rs){const{k,d}=S.sort,tbl=filt();const v=r=>k==="row"?r.row:r[k];
+ const rows=tbl.slice().sort((x,y)=>{const a=v(x),b=v(y);if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return(typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),undefined,{numeric:true}))*d});
+ const H=[["no","NO."],["name","Revit Family"],["cat","Category"],["week","Week"],["date","End Date"],["nf","No. of Family"],["cum","Cumulative"],["st","Status"],["pic","PIC"],["rem","Remarks"]];
+ $("#tbl").innerHTML="<tr>"+H.map(h=>`<th data-k="${h[0]}">${h[1]}${S.sort.k===h[0]?(d>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+rows.slice(0,S.lim).map(r=>`<tr class="${r.flag||""}"><td>${r.no==null?"":esc(r.no)}</td><td class="n" title="${esc(r.name)}">${esc(r.name)}</td><td>${esc(tc(r.cat))}</td><td>${r.week==null?"":r.week}</td><td>${fmtD(r.date)}</td><td>${r.nf==null?"":r.nf}</td><td>${r.cum==null?"":r.cum}</td><td><span class="b ${r.st.split(" ")[0]}">${r.st}</span></td><td>${r.pic?esc(tc(r.pic)):'<span style="color:#94a3b8">—</span>'}</td><td>${esc(r.rem)}</td></tr>`).join("");
+ $("#cnt").textContent=rows.length+" of "+S.rows.length;const m=$("#more");m.style.display=rows.length>S.lim?"":"none";m.textContent="Show more ("+(rows.length-S.lim)+" remaining)"}
+function side(){const R=S.rows,L=[],C=S.changes;
+ if(C)L.push(`<li><b>⟳</b><span><b>Last sync:</b> ${C.a.length} new · ${C.m.length} modified · ${C.d.length} deleted${[...C.a.slice(0,3).map(x=>"+ "+x),...C.m.slice(0,3).map(x=>"~ "+x),...C.d.slice(0,3).map(x=>"− "+x)].map(x=>"<br>"+esc(x)).join("")}</span></li>`);
+ const q=(n,t)=>n?L.push(`<li><b>${n}</b><span>${t}</span></li>`):0,comp=R.filter(r=>r.st==="Complete");
+ q(comp.filter(r=>!r.pic).length,"completed families have no PIC recorded");q(comp.filter(r=>r.date==null).length,"completed families have no End Date");q(comp.filter(r=>r.week==null).length,"completed families have no Week number");
+ q(R.filter(r=>r.note).length,"rows have a text note in the PIC column (treated as unassigned)");q(R.filter(r=>r.dateStr).length,"End Dates are text, not true Excel dates (parsed as day/month/year)");
+ const cm=Math.max(0,...R.map(r=>r.cum||0));if(cm)L.push(`<li><b>Σ</b><span>Excel CUMULATIVE column peaks at ${cm}; calculated completed families = ${comp.length}</span></li>`);
+ $("#chg").innerHTML=L.join("")||'<li class="empty">No data-quality issues detected.</li>'}
+function fill(){const R=S.rows,u=(a,f)=>[...new Set(a.map(f).filter(x=>x!=null))];
+ const set=(id,o,all)=>{const e=$(id),cur=e.value;e.innerHTML=`<option value="">${all}</option>`+o.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");e.value=o.some(x=>x[0]===cur)?cur:""};
+ set("#fCat",u(R,r=>r.cat).sort().map(x=>[x,tc(x)]),"All categories");
+ set("#fWk",[...u(R,r=>r.week).sort((a,b)=>a-b).map(x=>[String(x),"Week "+x]),...(R.some(r=>r.week==null)?[["none","No week"]]:[])],"All weeks");
+ set("#fPic",[...u(R,r=>r.pic).sort().map(x=>[x,tc(x)]),...(R.some(r=>!r.pic)?[["none","Unassigned"]]:[])],"All PICs");
+ set("#fSt",["Complete","In Progress","Assigned","Not Started"].map(x=>[x,x]),"All statuses");
+ S.f.cat=$("#fCat").value;S.f.wk=$("#fWk").value;S.f.pic=$("#fPic").value;S.f.st=$("#fSt").value}
+/* ---------- loading & change detection ---------- */
+function load(buf,src){
+ const wb=XLSX.read(buf,{type:"array"});let ws=wb.Sheets[CFG.sheet];
+ if(!ws){const n=wb.SheetNames.find(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});return a.slice(0,40).some(r=>r&&r.some(c=>String(c).trim().toUpperCase()==="REVIT FAMILY"))});if(!n)throw new Error('Sheet "'+CFG.sheet+'" not found and no sheet has a "REVIT FAMILY" header');ws=wb.Sheets[n]}
+ const ref=XLSX.utils.decode_range(ws["!ref"]),a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+ const rows=parseSheet(a,ws["!merges"]||[],ref.s.r,ref.s.c),old=new Map(S.rows.map(r=>[r.key,r])),first=!S.rows.length,C={a:[],m:[],d:[]};
+ if(!first){rows.forEach(r=>{const o=old.get(r.key);if(!o){r.flag="new";C.a.push(r.name)}else if(o.sig!==r.sig){r.flag="mod";C.m.push(r.name)}old.delete(r.key)});old.forEach(o=>C.d.push(o.name))}
+ S.rows=rows;S.changes=first?null:C;fill();render();
+ if(!first&&(C.a.length+C.m.length+C.d.length))toast(`Excel updated: ${C.a.length} new, ${C.m.length} modified, ${C.d.length} deleted`)}
+async function tok(){const a=S.msal.getAllAccounts()[0];if(!a)throw new Error("signin");try{return(await S.msal.acquireTokenSilent({scopes:SC,account:a})).accessToken}catch(e){await S.msal.acquireTokenRedirect({scopes:SC,account:a,extraQueryParameters:AUTHX});throw new Error("redirecting")}}
+async function gx(p,t){const r=await fetch("https://graph.microsoft.com/v1.0"+p,{headers:{Authorization:"Bearer "+t}});if(!r.ok){const e=new Error("Graph "+r.status+": "+((await r.json().catch(()=>({}))).error||{}).message);e.s=r.status;throw e}return r.json()}
+async function resolve(t){if(S.item)return S.item;const f=CFG.file.trim();if(!f)throw new Error("Set the Excel file name in Settings");
+ let it;if(f.startsWith("/"))it=await gx("/me/drive/root:"+f.split("/").map(encodeURIComponent).join("/")+"?select=id",t);
+ else{const r=await gx("/me/drive/root/search(q='"+encodeURIComponent(f.replace(/'/g,"''"))+"')?select=id,name,file",t);it=r.value.find(x=>x.file&&x.name.toLowerCase()===f.toLowerCase())||r.value.find(x=>x.file&&/\.xlsx?m?$/i.test(x.name));if(!it)throw new Error('File "'+f+'" not found in your OneDrive')}
+ S.item=it.id;localStorage.setItem("ik_item",it.id);return it.id}
+async function sync(force){if(S.busy||!S.msal)return;S.busy=1;setSync("busy","Checking OneDrive…");
+ try{const t=await tok();let id=await resolve(t),m;
+  try{m=await gx("/me/drive/items/"+id+"?select=id,name,cTag,lastModifiedDateTime,@microsoft.graph.downloadUrl",t)}catch(e){if(e.s===404){S.item=null;localStorage.removeItem("ik_item");id=await resolve(t);m=await gx("/me/drive/items/"+id+"?select=id,name,cTag,lastModifiedDateTime,@microsoft.graph.downloadUrl",t)}else throw e}
+  if(force||m.cTag!==S.tag||!S.rows.length){const r=await fetch(m["@microsoft.graph.downloadUrl"]);if(!r.ok)throw new Error("Download failed ("+r.status+")");load(await r.arrayBuffer());S.tag=m.cTag}
+  $("#gate").style.display="none";setSync("ok","Synced "+new Date().toLocaleTimeString()+" · "+m.name)}
+ catch(e){if(e.message==="signin"){$("#gate").style.display="grid"}else if(e.message!=="redirecting")setSync("err","Sync error: "+e.message)}
+ finally{S.busy=0}}
+/* ---------- wiring ---------- */
+$("#kpis").innerHTML="";initCharts();
+[["#fCat","cat"],["#fWk","wk"],["#fPic","pic"],["#fSt","st"]].forEach(([id,k])=>$(id).onchange=e=>{S.f[k]=e.target.value;S.lim=100;render()});
+$("#q").oninput=e=>{S.f.q=e.target.value;S.lim=100;table(filt())};
+$("#bClr").onclick=()=>{S.f={cat:"",wk:"",pic:"",st:"",q:""};["#fCat","#fWk","#fPic","#fSt","#q"].forEach(i=>$(i).value="");render()};
+$("#tbl").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:1};table(filt())};
+$("#more").onclick=()=>{S.lim+=200;table(filt())};
+$("#bRef").onclick=()=>S.msal?sync(true):toast("Not connected – sign in or open a local file");
+$("#bFile").onclick=()=>$("#fIn").click();
+$("#fIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(await f.arrayBuffer());$("#gate").style.display="none";setSync("busy","Local file: "+f.name+" (not auto-syncing)")}catch(x){toast(x.message)}};
+const dlg=$("#dlg"),openSet=()=>{$("#sId").value=CFG.clientId;$("#sFile").value=CFG.file;$("#sSheet").value=CFG.sheet;$("#sPoll").value=CFG.poll;$("#sRedir").textContent=REDIR;dlg.showModal()};
+$("#bSet").onclick=$("#gSet").onclick=openSet;$("#sCancel").onclick=()=>dlg.close();
+$("#sSave").onclick=()=>{localStorage.setItem("ik_cfg",JSON.stringify({clientId:$("#sId").value.trim(),file:$("#sFile").value.trim(),sheet:$("#sSheet").value.trim()||DEF.sheet,poll:Math.min(60,Math.max(30,+$("#sPoll").value||45))}));localStorage.removeItem("ik_item");location.reload()};
+$("#gIn").onclick=()=>S.msal.loginRedirect({scopes:SC,prompt:"select_account",extraQueryParameters:AUTHX});
+$("#bOut").onclick=()=>S.msal.logoutRedirect({postLogoutRedirectUri:REDIR});
+(async()=>{
+ if(!CFG.clientId){$("#gateMsg").textContent="First run: open Settings and enter your Application (client) ID and Excel file name.";$("#gIn").style.display="none";$("#gate").style.display="grid";return}
+ try{S.msal=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:AUTHORITY,redirectUri:REDIR,postLogoutRedirectUri:REDIR},cache:{cacheLocation:"sessionStorage"}});
+  await S.msal.initialize();const r=await S.msal.handleRedirectPromise();if(r&&r.account)S.msal.setActiveAccount(r.account);
+  const ac=S.msal.getAllAccounts()[0];
+  if(ac&&ac.tenantId&&ac.tenantId!==MSA_TENANT){await S.msal.clearCache();$("#gateMsg").textContent="You signed in with a work/school account ("+ac.username+"). This dashboard needs your personal Microsoft account (where the Excel file is). Please sign in again and choose the personal account.";$("#gate").style.display="grid";setSync("err","Signed in with a non-personal account");return}
+  if(ac){$("#bOut").style.display="";$("#bOut").title=ac.username}
+  await sync(true);setInterval(()=>{if(!document.hidden)sync(false)},CFG.poll*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync(false)})}
+ catch(e){const m=hint(e.errorMessage||e.message);setSync("err","Auth error: "+m);$("#gateMsg").textContent=m;$("#gate").style.display="grid"}})();
+</script></body></html>

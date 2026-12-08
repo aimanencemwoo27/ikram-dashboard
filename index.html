@@ -163,13 +163,21 @@ async function resolve(t){if(S.item)return S.item;const f=CFG.file.trim();if(!f)
  let it;if(f.startsWith("/"))it=await gx("/me/drive/root:"+f.split("/").map(encodeURIComponent).join("/")+"?select=id",t);
  else{const r=await gx("/me/drive/root/search(q='"+encodeURIComponent(f.replace(/'/g,"''"))+"')?select=id,name,file",t);it=r.value.find(x=>x.file&&x.name.toLowerCase()===f.toLowerCase())||r.value.find(x=>x.file&&/\.xlsx?m?$/i.test(x.name));if(!it)throw new Error('File "'+f+'" not found in your OneDrive')}
  S.item=it.id;localStorage.setItem("ik_item",it.id);return it.id}
-async function sync(force){if(S.busy||!S.msal)return;S.busy=1;setSync("busy","Checking OneDrive…");
- try{const t=await tok();let id=await resolve(t),m;
-  try{m=await gx("/me/drive/items/"+id+"?select=id,name,cTag,lastModifiedDateTime,@microsoft.graph.downloadUrl",t)}catch(e){if(e.s===404){S.item=null;localStorage.removeItem("ik_item");id=await resolve(t);m=await gx("/me/drive/items/"+id+"?select=id,name,cTag,lastModifiedDateTime,@microsoft.graph.downloadUrl",t)}else throw e}
-  if(force||m.cTag!==S.tag||!S.rows.length){const r=await fetch(m["@microsoft.graph.downloadUrl"]);if(!r.ok)throw new Error("Download failed ("+r.status+")");load(await r.arrayBuffer());S.tag=m.cTag}
-  $("#gate").style.display="none";setSync("ok","Synced "+new Date().toLocaleTimeString()+" · "+m.name)}
- catch(e){if(e.message==="signin"){$("#gate").style.display="grid"}else if(e.message!=="redirecting")setSync("err","Sync error: "+e.message)}
- finally{S.busy=0}}
+const WORKER_API="https://ikram-revit-sync.ismeeaimann.workers.dev";
+async function sync(force){
+ if(S.busy)return;S.busy=1;setSync("busy","Reading Excel from OneDrive…");
+ try{
+  const response=await fetch(WORKER_API+"/file-test",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.error||"Worker could not read Excel.");
+  const rows=parseSheet(data.worksheet_data,[]),old=new Map(S.rows.map(r=>[r.key,r])),first=!S.rows.length,C={a:[],m:[],d:[]};
+  if(!first){rows.forEach(r=>{const o=old.get(r.key);if(!o){r.flag="new";C.a.push(r.name)}else if(o.sig!==r.sig){r.flag="mod";C.m.push(r.name)}old.delete(r.key)});old.forEach(o=>C.d.push(o.name))}
+  S.rows=rows;S.changes=first?null:C;fill();render();
+  setSync("ok","Updated "+new Date().toLocaleTimeString()+" · "+(data.file_name||"OneDrive Excel"));
+  if(!first&&(C.a.length+C.m.length+C.d.length))toast("Excel updated: "+C.a.length+" new, "+C.m.length+" modified, "+C.d.length+" deleted");
+ }catch(e){setSync("err","Sync error: "+e.message)}
+ finally{S.busy=0}
+}
 /* ---------- wiring ---------- */
 $("#kpis").innerHTML="";initCharts();
 [["#fCat","cat"],["#fWk","wk"],["#fPic","pic"],["#fSt","st"]].forEach(([id,k])=>$(id).onchange=e=>{S.f[k]=e.target.value;S.lim=100;render()});
@@ -177,7 +185,7 @@ $("#q").oninput=e=>{S.f.q=e.target.value;S.lim=100;table(filt())};
 $("#bClr").onclick=()=>{S.f={cat:"",wk:"",pic:"",st:"",q:""};["#fCat","#fWk","#fPic","#fSt","#q"].forEach(i=>$(i).value="");render()};
 $("#tbl").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:1};table(filt())};
 $("#more").onclick=()=>{S.lim+=200;table(filt())};
-$("#bRef").onclick=()=>S.msal?sync(true):toast("Not connected – sign in or open a local file");
+$("#bRef").onclick=()=>sync(true);
 $("#bFile").onclick=()=>$("#fIn").click();
 $("#fIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(await f.arrayBuffer());$("#gate").style.display="none";setSync("busy","Local file: "+f.name+" (not auto-syncing)")}catch(x){toast(x.message)}};
 const dlg=$("#dlg"),openSet=()=>{$("#sId").value=CFG.clientId;$("#sFile").value=CFG.file;$("#sSheet").value=CFG.sheet;$("#sPoll").value=CFG.poll;$("#sRedir").textContent=REDIR;dlg.showModal()};
@@ -185,13 +193,9 @@ $("#bSet").onclick=$("#gSet").onclick=openSet;$("#sCancel").onclick=()=>dlg.clos
 $("#sSave").onclick=()=>{localStorage.setItem("ik_cfg",JSON.stringify({clientId:$("#sId").value.trim(),file:$("#sFile").value.trim(),sheet:$("#sSheet").value.trim()||DEF.sheet,poll:Math.min(60,Math.max(30,+$("#sPoll").value||45))}));localStorage.removeItem("ik_item");location.reload()};
 $("#gIn").onclick=()=>S.msal.loginRedirect({scopes:SC,prompt:"select_account",extraQueryParameters:AUTHX});
 $("#bOut").onclick=()=>S.msal.logoutRedirect({postLogoutRedirectUri:REDIR});
-(async()=>{
- if(!CFG.clientId){$("#gateMsg").textContent="First run: open Settings and enter your Application (client) ID and Excel file name.";$("#gIn").style.display="none";$("#gate").style.display="grid";return}
- try{S.msal=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:AUTHORITY,redirectUri:REDIR,postLogoutRedirectUri:REDIR},cache:{cacheLocation:"sessionStorage"}});
-  await S.msal.initialize();const r=await S.msal.handleRedirectPromise();if(r&&r.account)S.msal.setActiveAccount(r.account);
-  const ac=S.msal.getAllAccounts()[0];
-  if(ac&&ac.tenantId&&ac.tenantId!==MSA_TENANT){await S.msal.clearCache();$("#gateMsg").textContent="You signed in with a work/school account ("+ac.username+"). This dashboard needs your personal Microsoft account (where the Excel file is). Please sign in again and choose the personal account.";$("#gate").style.display="grid";setSync("err","Signed in with a non-personal account");return}
-  if(ac){$("#bOut").style.display="";$("#bOut").title=ac.username}
-  await sync(true);setInterval(()=>{if(!document.hidden)sync(false)},CFG.poll*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync(false)})}
- catch(e){const m=hint(e.errorMessage||e.message);setSync("err","Auth error: "+m);$("#gateMsg").textContent=m;$("#gate").style.display="grid"}})();
+$("#gate").style.display="none";$("#gIn").style.display="none";$("#bOut").style.display="none";
+sync(true);
+setInterval(()=>{if(!document.hidden)sync(false)},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync(false)});
+
 </script></body></html>

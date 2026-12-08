@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 100" role="img" aria-labelledby="title">
+<title id="title">IKRAM WORKS SDN BHD</title>
+<g>
+<path d="M8 8H76L45 66H0Z" fill="#07599d"/>
+<path d="M8 8L76 8L0 66Z" fill="#0b65a8"/>
+<path d="M8 8L76 8L22 48Z" fill="#0b65a8"/>
+<path d="M22 48L76 8L39 66H0Z" fill="#65b943"/>
+<path d="M0 66L39 66L76 8L45 66Z" fill="#a7a9ac"/>
+<path d="M8 8L76 8L45 66" fill="none" stroke="#fff" stroke-width="1.2" opacity=".65"/>
+</g>
+<text x="88" y="59" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="800" font-style="italic" fill="#075da5">IKRAM</text>
+<text x="252" y="59" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="800" fill="#858585">WORKS</text>
+<path d="M0 82H137M293 82H430" stroke="#858585" stroke-width="6"/>
+<text x="215" y="91" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#858585">SDN BHD</text>
+</svg>
